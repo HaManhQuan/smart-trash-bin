@@ -1,0 +1,17 @@
+# Firmware
+firmware/.pio/
+firmware/include/secrets.h
+.vscode/
+
+# Server secrets and runtime data
+server/.env
+server/nodered/data/*
+!server/nodered/data/settings.js
+!server/nodered/data/flows.json
+!server/nodered/data/flows_cred.json
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
