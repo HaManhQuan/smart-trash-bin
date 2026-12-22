@@ -1,0 +1,1442 @@
+[
+    {
+        "id": "tab_smartbin",
+        "type": "tab",
+        "label": "Smart bin",
+        "disabled": false,
+        "info": "MQTT smartbin/+/{telemetry,event,alert,status} -> SQLite + Dashboard 2.0 + Telegram"
+    },
+    {
+        "id": "broker",
+        "type": "mqtt-broker",
+        "name": "Mosquitto",
+        "broker": "${MQTT_HOST}",
+        "port": "${MQTT_PORT}",
+        "clientid": "nodered-smartbin",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "30",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "db",
+        "type": "sqlitedb",
+        "db": "/data/smartbin.db",
+        "mode": "RWC"
+    },
+    {
+        "id": "ui_base",
+        "type": "ui-base",
+        "name": "Smart bin",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false,
+        "allowDebugView": false
+    },
+    {
+        "id": "ui_theme",
+        "type": "ui-theme",
+        "name": "Smart bin",
+        "colors": {
+            "surface": "#1f6f50",
+            "primary": "#1f6f50",
+            "bgPage": "#f2f4f3",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9dedb"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "6px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "ui_page",
+        "type": "ui-page",
+        "name": "Thùng rác thông minh",
+        "ui": "ui_base",
+        "path": "/",
+        "icon": "delete",
+        "layout": "grid",
+        "theme": "ui_theme",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "g_fill",
+        "type": "ui-group",
+        "name": "Mức đầy",
+        "page": "ui_page",
+        "width": "4",
+        "height": "1",
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "g_device",
+        "type": "ui-group",
+        "name": "Thiết bị",
+        "page": "ui_page",
+        "width": "4",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "g_stats",
+        "type": "ui-group",
+        "name": "Thống kê hôm nay",
+        "page": "ui_page",
+        "width": "4",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "g_chart",
+        "type": "ui-group",
+        "name": "Mức đầy 24 giờ gần nhất",
+        "page": "ui_page",
+        "width": "12",
+        "height": "1",
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "g_log",
+        "type": "ui-group",
+        "name": "Nhật ký sự kiện",
+        "page": "ui_page",
+        "width": "12",
+        "height": "1",
+        "order": 5,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "inj_init",
+        "type": "inject",
+        "z": "tab_smartbin",
+        "x": 140,
+        "y": 60,
+        "name": "Khởi tạo CSDL",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "0.5",
+        "topic": "CREATE TABLE IF NOT EXISTS telemetry (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, device TEXT NOT NULL, fill_vol REAL, fill_avg REAL, fill_peak REAL, fill_a REAL, fill_b REAL, state TEXT, lid TEXT, hint TEXT, rssi INTEGER);CREATE INDEX IF NOT EXISTS idx_telemetry_ts ON telemetry (device, ts);CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, device TEXT NOT NULL, kind TEXT NOT NULL, type TEXT NOT NULL, size TEXT, delta REAL, fill_vol REAL, payload TEXT);CREATE INDEX IF NOT EXISTS idx_events_ts ON events (device, ts);",
+        "payload": "",
+        "payloadType": "date",
+        "wires": [
+            [
+                "sql_init"
+            ]
+        ]
+    },
+    {
+        "id": "sql_init",
+        "type": "sqlite",
+        "z": "tab_smartbin",
+        "x": 340,
+        "y": 60,
+        "mydb": "db",
+        "sqlquery": "batch",
+        "sql": "",
+        "name": "CREATE TABLE",
+        "wires": [
+            [
+                "link_refresh_out",
+                "fn_history_req"
+            ]
+        ]
+    },
+    {
+        "id": "fn_history_req",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 560,
+        "y": 100,
+        "name": "Lấy lịch sử 24h",
+        "func": "msg.params = { $device: env.get('DEVICE_ID'), $since: Date.now() - 24 * 3600 * 1000 };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "sql_history"
+            ]
+        ]
+    },
+    {
+        "id": "sql_history",
+        "type": "sqlite",
+        "z": "tab_smartbin",
+        "x": 760,
+        "y": 100,
+        "mydb": "db",
+        "sqlquery": "prepared",
+        "sql": "SELECT (ts / 60000) * 60000 AS t, AVG(fill_vol) AS vol, AVG(fill_peak) AS peak FROM telemetry WHERE device = $device AND ts >= $since AND fill_vol IS NOT NULL GROUP BY ts / 60000 ORDER BY t",
+        "name": "telemetry 24h / phút",
+        "wires": [
+            [
+                "fn_history"
+            ]
+        ]
+    },
+    {
+        "id": "fn_history",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 960,
+        "y": 100,
+        "name": "→ điểm biểu đồ",
+        "func": "// Clear the chart, then load one point per minute for both series.\nconst points = [];\nfor (const r of msg.payload) {\n    points.push({ ts: r.t, series: 'Thể tích (f_vol)', value: Math.round(r.vol) });\n    points.push({ ts: r.t, series: 'Đỉnh (peak)', value: Math.round(r.peak) });\n}\nreturn [[{ payload: [] }, { payload: points }]];",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "chart"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_tel",
+        "type": "mqtt in",
+        "z": "tab_smartbin",
+        "x": 120,
+        "y": 220,
+        "name": "",
+        "topic": "smartbin/+/telemetry",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "wires": [
+            [
+                "fn_tel"
+            ]
+        ]
+    },
+    {
+        "id": "fn_tel",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 330,
+        "y": 220,
+        "name": "telemetry",
+        "func": "const p = msg.payload;\nconst now = Date.now();\nconst num = v => (typeof v === 'number' ? v : null);\nconst dbMsg = { params: {\n    $ts: now, $device: p.id, $vol: num(p.fill_vol), $avg: num(p.fill_avg), $peak: num(p.fill_peak),\n    $a: num(p.fill_a), $b: num(p.fill_b), $state: p.state, $lid: p.lid, $hint: p.hint, $rssi: num(p.rssi) } };\nif (p.id !== env.get('DEVICE_ID')) return [dbMsg, null, null, null, null, null, null, null, null];\n\nconst STATE = { EMPTY: 'Rỗng', LOW: 'Thấp', MEDIUM: 'Trung bình', HIGH: 'Cao', FULL: 'ĐẦY', UNKNOWN: 'Chưa đo' };\nconst LID = { closed: 'Đóng', opening: 'Đang mở', open: 'Mở', closing: 'Đang đóng', jammed: 'KẸT' };\nconst HINT = { none: 'Không có', level: 'Rác dồn một phía, nên san phẳng', compress: 'Có vật cồng kềnh, nên nén rác' };\nconst pct = v => (typeof v === 'number' ? v + '%' : '—');\nconst chart = typeof p.fill_vol === 'number' ? { payload: [\n    { ts: now, series: 'Thể tích (f_vol)', value: p.fill_vol },\n    { ts: now, series: 'Đỉnh (peak)', value: p.fill_peak } ] } : null;\nreturn [\n    dbMsg,\n    { payload: num(p.fill_vol) ?? 0 },\n    { payload: num(p.fill_peak) ?? 0 },\n    { payload: STATE[p.state] || p.state },\n    { payload: HINT[p.hint] || p.hint },\n    { payload: LID[p.lid] || p.lid },\n    { payload: `A: ${pct(p.fill_a)} · B: ${pct(p.fill_b)} · TB: ${pct(p.fill_avg)}` },\n    { payload: `${p.rssi} dBm · cập nhật ${new Date(now).toLocaleTimeString('vi-VN')}` },\n    chart\n];",
+        "outputs": 9,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "sql_tel"
+            ],
+            [
+                "gauge_vol"
+            ],
+            [
+                "gauge_peak"
+            ],
+            [
+                "txt_state"
+            ],
+            [
+                "txt_hint"
+            ],
+            [
+                "txt_lid"
+            ],
+            [
+                "txt_points"
+            ],
+            [
+                "txt_signal"
+            ],
+            [
+                "chart"
+            ]
+        ]
+    },
+    {
+        "id": "sql_tel",
+        "type": "sqlite",
+        "z": "tab_smartbin",
+        "x": 600,
+        "y": 160,
+        "mydb": "db",
+        "sqlquery": "prepared",
+        "sql": "INSERT INTO telemetry (ts, device, fill_vol, fill_avg, fill_peak, fill_a, fill_b, state, lid, hint, rssi) VALUES ($ts, $device, $vol, $avg, $peak, $a, $b, $state, $lid, $hint, $rssi)",
+        "name": "INSERT telemetry",
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "gauge_vol",
+        "type": "ui-gauge",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 200,
+        "name": "",
+        "group": "g_fill",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 2,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Thể tích",
+        "alwaysShowTitle": true,
+        "floatingTitlePosition": "top-left",
+        "units": "",
+        "icon": "",
+        "prefix": "",
+        "suffix": "%",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#3aa76d"
+            },
+            {
+                "from": "65",
+                "color": "#f2b01e"
+            },
+            {
+                "from": "80",
+                "color": "#d9473f"
+            }
+        ],
+        "min": 0,
+        "max": 100,
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "wires": []
+    },
+    {
+        "id": "gauge_peak",
+        "type": "ui-gauge",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 240,
+        "name": "",
+        "group": "g_fill",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 2,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Đỉnh",
+        "alwaysShowTitle": true,
+        "floatingTitlePosition": "top-left",
+        "units": "",
+        "icon": "",
+        "prefix": "",
+        "suffix": "%",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#3aa76d"
+            },
+            {
+                "from": "65",
+                "color": "#f2b01e"
+            },
+            {
+                "from": "80",
+                "color": "#d9473f"
+            }
+        ],
+        "min": 0,
+        "max": 100,
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "wires": []
+    },
+    {
+        "id": "txt_state",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 280,
+        "group": "g_fill",
+        "order": 3,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Trạng thái",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "txt_points",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 320,
+        "group": "g_fill",
+        "order": 4,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Điểm đo",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "txt_hint",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 360,
+        "group": "g_fill",
+        "order": 5,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Gợi ý",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "txt_lid",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 400,
+        "group": "g_device",
+        "order": 2,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Nắp",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "txt_signal",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 440,
+        "group": "g_device",
+        "order": 3,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "WiFi",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "chart",
+        "type": "ui-chart",
+        "z": "tab_smartbin",
+        "x": 1180,
+        "y": 160,
+        "group": "g_chart",
+        "name": "",
+        "label": "",
+        "order": 1,
+        "chartType": "line",
+        "category": "series",
+        "categoryType": "property",
+        "xAxisLabel": "",
+        "xAxisProperty": "ts",
+        "xAxisPropertyType": "property",
+        "xAxisType": "time",
+        "xAxisFormat": "HH:mm",
+        "xAxisFormatType": "custom",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "%",
+        "yAxisProperty": "value",
+        "yAxisPropertyType": "property",
+        "ymin": "0",
+        "ymax": "100",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "false",
+        "pointRadius": 2,
+        "showLegend": true,
+        "removeOlder": "24",
+        "removeOlderUnit": "3600",
+        "removeOlderPoints": "",
+        "colors": [
+            "#1f6f50",
+            "#d9473f",
+            "#FF7F0E",
+            "#2CA02C",
+            "#A347E1",
+            "#D62728",
+            "#FF9896",
+            "#9467BD",
+            "#C5B0D5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 12,
+        "height": 6,
+        "className": "",
+        "interpolation": "linear",
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "mqtt_status",
+        "type": "mqtt in",
+        "z": "tab_smartbin",
+        "x": 120,
+        "y": 520,
+        "name": "",
+        "topic": "smartbin/+/status",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "wires": [
+            [
+                "fn_status"
+            ]
+        ]
+    },
+    {
+        "id": "fn_status",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 330,
+        "y": 520,
+        "name": "status",
+        "func": "const device = msg.topic.split('/')[1];\nconst online = msg.payload === 'online';\nconst out = [null, null, null, null];\n// Retained message on (re)connect of Node-RED: show it, but do not log or alert again.\nif (!msg.retain) {\n    out[0] = { params: { $ts: Date.now(), $device: device, $kind: 'status', $type: msg.payload,\n                         $size: null, $delta: null, $vol: null, $payload: msg.payload } };\n    out[2] = { payload: online ? `📶 ${device}: đã kết nối lại.` : `📴 ${device}: mất kết nối (offline).` };\n    out[3] = { payload: out[2].payload };\n}\nif (device === env.get('DEVICE_ID')) out[1] = { payload: online ? '🟢 Online' : '🔴 Offline' };\nreturn out;",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "sql_event",
+                "link_refresh_out2"
+            ],
+            [
+                "txt_online"
+            ],
+            [
+                "link_tg_out1"
+            ],
+            [
+                "notify"
+            ]
+        ]
+    },
+    {
+        "id": "txt_online",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 520,
+        "group": "g_device",
+        "order": 1,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Kết nối",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "mqtt_event",
+        "type": "mqtt in",
+        "z": "tab_smartbin",
+        "x": 120,
+        "y": 620,
+        "name": "",
+        "topic": "smartbin/+/event",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "wires": [
+            [
+                "fn_event"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_alert",
+        "type": "mqtt in",
+        "z": "tab_smartbin",
+        "x": 120,
+        "y": 680,
+        "name": "",
+        "topic": "smartbin/+/alert",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "wires": [
+            [
+                "fn_event"
+            ]
+        ]
+    },
+    {
+        "id": "fn_event",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 330,
+        "y": 650,
+        "name": "event / alert",
+        "func": "const p = msg.payload;\nconst kind = msg.topic.split('/')[2];  // event | alert\nconst id = p.id;\nconst db = { params: { $ts: Date.now(), $device: id, $kind: kind, $type: p.type, $size: p.size ?? null,\n                       $delta: p.delta ?? null, $vol: p.fill_vol ?? null, $payload: JSON.stringify(p) } };\nconst TEXT = {\n    full: `⚠️ ${id}: thùng đã ĐẦY (${p.fill_vol}%). Cần thu gom.`,\n    full_cleared: `✅ ${id}: thùng không còn đầy (${p.fill_vol}%).`,\n    sensor_fault: `🛠️ ${id}: cảm biến mức ${p.sensor} không đo được, cần kiểm tra/lau cảm biến.`,\n    sensor_ok: `✅ ${id}: cảm biến mức ${p.sensor} đã hoạt động lại.`,\n    lid_jam: `🚫 ${id}: nắp bị kẹt, không đóng được.`,\n    lid_jam_cleared: `✅ ${id}: nắp đã đóng lại bình thường.`,\n};\nconst NOTIFY = { ...TEXT, emptied: `🧹 ${id}: thùng đã được đổ.` };\nconst tg = TEXT[p.type] ? { payload: TEXT[p.type] } : null;\nconst note = NOTIFY[p.type] ? { payload: NOTIFY[p.type] } : null;\nreturn [db, tg, note];",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "sql_event",
+                "link_refresh_out2"
+            ],
+            [
+                "link_tg_out2"
+            ],
+            [
+                "notify"
+            ]
+        ]
+    },
+    {
+        "id": "sql_event",
+        "type": "sqlite",
+        "z": "tab_smartbin",
+        "x": 600,
+        "y": 600,
+        "mydb": "db",
+        "sqlquery": "prepared",
+        "sql": "INSERT INTO events (ts, device, kind, type, size, delta, fill_vol, payload) VALUES ($ts, $device, $kind, $type, $size, $delta, $vol, $payload)",
+        "name": "INSERT events",
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "notify",
+        "type": "ui-notification",
+        "z": "tab_smartbin",
+        "x": 620,
+        "y": 700,
+        "ui": "ui_base",
+        "position": "top right",
+        "colorDefault": false,
+        "color": "#1f6f50",
+        "displayTime": "6",
+        "showCountdown": true,
+        "outputs": 1,
+        "allowDismiss": true,
+        "dismissText": "Đóng",
+        "allowConfirm": false,
+        "confirmText": "",
+        "showInput": false,
+        "inputType": "text",
+        "inputLabel": "",
+        "raw": false,
+        "className": "",
+        "name": "",
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "link_refresh_out",
+        "type": "link out",
+        "z": "tab_smartbin",
+        "x": 480,
+        "y": 40,
+        "name": "refresh",
+        "mode": "link",
+        "links": [
+            "link_refresh_in"
+        ]
+    },
+    {
+        "id": "link_refresh_out2",
+        "type": "link out",
+        "z": "tab_smartbin",
+        "x": 480,
+        "y": 580,
+        "name": "refresh",
+        "mode": "link",
+        "links": [
+            "link_refresh_in"
+        ]
+    },
+    {
+        "id": "link_refresh_in",
+        "type": "link in",
+        "z": "tab_smartbin",
+        "x": 120,
+        "y": 820,
+        "name": "refresh",
+        "links": [
+            "link_refresh_out",
+            "link_refresh_out2"
+        ],
+        "wires": [
+            [
+                "fn_refresh"
+            ]
+        ]
+    },
+    {
+        "id": "inj_refresh",
+        "type": "inject",
+        "z": "tab_smartbin",
+        "x": 140,
+        "y": 860,
+        "name": "mỗi phút",
+        "props": [],
+        "repeat": "60",
+        "crontab": "",
+        "once": false,
+        "onceDelay": "",
+        "wires": [
+            [
+                "fn_refresh"
+            ]
+        ]
+    },
+    {
+        "id": "fn_refresh",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 330,
+        "y": 840,
+        "name": "tham số truy vấn",
+        "func": "const start = new Date();\nstart.setHours(0, 0, 0, 0);\nconst device = env.get('DEVICE_ID');\nreturn [\n    { params: { $device: device } },\n    { params: { $device: device, $since: start.getTime() } },\n];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "sql_log"
+            ],
+            [
+                "sql_stats"
+            ]
+        ]
+    },
+    {
+        "id": "sql_log",
+        "type": "sqlite",
+        "z": "tab_smartbin",
+        "x": 560,
+        "y": 820,
+        "mydb": "db",
+        "sqlquery": "prepared",
+        "sql": "SELECT ts, kind, type, size, delta, fill_vol, payload FROM events WHERE device = $device ORDER BY ts DESC LIMIT 30",
+        "name": "30 sự kiện gần nhất",
+        "wires": [
+            [
+                "fn_log"
+            ]
+        ]
+    },
+    {
+        "id": "fn_log",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 760,
+        "y": 820,
+        "name": "→ bảng",
+        "func": "const TYPE = {\n    deposit: 'Bỏ rác', emptied: 'Đổ rác', settled: 'Rác lún', calibrated: 'Hiệu chuẩn',\n    lid_jam: 'Kẹt nắp', lid_jam_cleared: 'Hết kẹt nắp', full: 'ĐẦY', full_cleared: 'Hết đầy',\n    sensor_fault: 'Lỗi cảm biến', sensor_ok: 'Cảm biến OK', online: 'Online', offline: 'Offline',\n};\nconst SIZE = { light: 'nhẹ', small: 'nhỏ', medium: 'vừa', bulky: 'cồng kềnh' };\nmsg.payload = msg.payload.map(r => {\n    let detail = '';\n    if (r.type === 'deposit') detail = `${SIZE[r.size] || r.size}, +${r.delta}%`;\n    else if (r.type === 'settled') detail = `-${r.delta}%`;\n    else if (r.type.startsWith('sensor')) detail = 'cảm biến ' + JSON.parse(r.payload).sensor;\n    return {\n        time: new Date(r.ts).toLocaleString('vi-VN'),\n        type: (r.kind === 'alert' ? '⚠️ ' : '') + (TYPE[r.type] || r.type),\n        detail,\n        fill: r.fill_vol == null ? '' : r.fill_vol + '%',\n    };\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "table"
+            ]
+        ]
+    },
+    {
+        "id": "table",
+        "type": "ui-table",
+        "z": "tab_smartbin",
+        "x": 960,
+        "y": 820,
+        "group": "g_log",
+        "name": "",
+        "label": "",
+        "order": 1,
+        "width": 12,
+        "height": 0,
+        "maxrows": 10,
+        "passthru": false,
+        "autocols": false,
+        "showSearch": false,
+        "deselect": true,
+        "selectionType": "none",
+        "columns": [
+            {
+                "title": "Thời gian",
+                "key": "time",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Sự kiện",
+                "key": "type",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Chi tiết",
+                "key": "detail",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "start"
+            },
+            {
+                "title": "Mức",
+                "key": "fill",
+                "keyType": "key",
+                "type": "text",
+                "width": "",
+                "align": "end"
+            }
+        ],
+        "mobileBreakpoint": "sm",
+        "mobileBreakpointType": "defaults",
+        "action": "replace",
+        "uniqueKey": "",
+        "className": "",
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "sql_stats",
+        "type": "sqlite",
+        "z": "tab_smartbin",
+        "x": 560,
+        "y": 880,
+        "mydb": "db",
+        "sqlquery": "prepared",
+        "sql": "SELECT SUM(type = 'deposit') AS deposits, SUM(type = 'deposit' AND size = 'light') AS light, SUM(type = 'deposit' AND size = 'small') AS small, SUM(type = 'deposit' AND size = 'medium') AS medium, SUM(type = 'deposit' AND size = 'bulky') AS bulky, SUM(type = 'emptied') AS emptied, SUM(kind = 'alert' AND type = 'full') AS full, (SELECT MAX(ts) FROM events WHERE device = $device AND type = 'emptied') AS last_emptied FROM events WHERE device = $device AND ts >= $since",
+        "name": "thống kê hôm nay",
+        "wires": [
+            [
+                "fn_stats"
+            ]
+        ]
+    },
+    {
+        "id": "fn_stats",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 760,
+        "y": 880,
+        "name": "→ thống kê",
+        "func": "const r = msg.payload[0] || {};\nconst n = v => v || 0;\nconst last = r.last_emptied ? new Date(r.last_emptied).toLocaleString('vi-VN') : 'chưa có';\nreturn [\n    { payload: `${n(r.deposits)} lượt` },\n    { payload: `nhẹ ${n(r.light)} · nhỏ ${n(r.small)} · vừa ${n(r.medium)} · cồng kềnh ${n(r.bulky)}` },\n    { payload: `${n(r.emptied)} lần (gần nhất: ${last})` },\n    { payload: `${n(r.full)} lần` },\n];",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "txt_deposits"
+            ],
+            [
+                "txt_sizes"
+            ],
+            [
+                "txt_emptied"
+            ],
+            [
+                "txt_full"
+            ]
+        ]
+    },
+    {
+        "id": "txt_deposits",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 980,
+        "y": 860,
+        "group": "g_stats",
+        "order": 1,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Bỏ rác",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "txt_sizes",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 980,
+        "y": 900,
+        "group": "g_stats",
+        "order": 2,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Kích thước",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "txt_emptied",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 980,
+        "y": 940,
+        "group": "g_stats",
+        "order": 3,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Đổ rác",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "txt_full",
+        "type": "ui-text",
+        "z": "tab_smartbin",
+        "x": 980,
+        "y": 980,
+        "group": "g_stats",
+        "order": 4,
+        "width": 4,
+        "height": 1,
+        "name": "",
+        "label": "Báo đầy",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#333333",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "wires": []
+    },
+    {
+        "id": "btn_open",
+        "type": "ui-button",
+        "z": "tab_smartbin",
+        "x": 140,
+        "y": 1060,
+        "group": "g_device",
+        "name": "",
+        "label": "Mở nắp",
+        "order": 4,
+        "width": 2,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "door-open",
+        "iconPosition": "left",
+        "payload": "{\"cmd\": \"open\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "wires": [
+            [
+                "fn_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "btn_close",
+        "type": "ui-button",
+        "z": "tab_smartbin",
+        "x": 140,
+        "y": 1100,
+        "group": "g_device",
+        "name": "",
+        "label": "Đóng nắp",
+        "order": 5,
+        "width": 2,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "door-closed",
+        "iconPosition": "left",
+        "payload": "{\"cmd\": \"close\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "wires": [
+            [
+                "fn_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "btn_measure",
+        "type": "ui-button",
+        "z": "tab_smartbin",
+        "x": 140,
+        "y": 1140,
+        "group": "g_device",
+        "name": "",
+        "label": "Đo ngay",
+        "order": 6,
+        "width": 2,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "ruler",
+        "iconPosition": "left",
+        "payload": "{\"cmd\": \"measure\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "wires": [
+            [
+                "fn_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "btn_calibrate",
+        "type": "ui-button",
+        "z": "tab_smartbin",
+        "x": 140,
+        "y": 1180,
+        "group": "g_device",
+        "name": "",
+        "label": "Hiệu chuẩn (thùng rỗng)",
+        "order": 7,
+        "width": 4,
+        "height": 1,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "tune",
+        "iconPosition": "left",
+        "payload": "{\"cmd\": \"calibrate\"}",
+        "payloadType": "json",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "wires": [
+            [
+                "fn_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "fn_cmd",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 380,
+        "y": 1100,
+        "name": "topic lệnh",
+        "func": "// Env vars in node properties are only substituted when they are the whole value, so build the topic here.\nmsg.topic = `smartbin/${env.get('DEVICE_ID')}/cmd`;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "mqtt_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "mqtt_cmd",
+        "type": "mqtt out",
+        "z": "tab_smartbin",
+        "x": 580,
+        "y": 1100,
+        "name": "",
+        "topic": "",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "broker"
+    },
+    {
+        "id": "link_tg_out1",
+        "type": "link out",
+        "z": "tab_smartbin",
+        "x": 480,
+        "y": 540,
+        "name": "telegram",
+        "mode": "link",
+        "links": [
+            "link_tg_in"
+        ]
+    },
+    {
+        "id": "link_tg_out2",
+        "type": "link out",
+        "z": "tab_smartbin",
+        "x": 480,
+        "y": 660,
+        "name": "telegram",
+        "mode": "link",
+        "links": [
+            "link_tg_in"
+        ]
+    },
+    {
+        "id": "link_tg_in",
+        "type": "link in",
+        "z": "tab_smartbin",
+        "x": 120,
+        "y": 1260,
+        "name": "telegram",
+        "links": [
+            "link_tg_out1",
+            "link_tg_out2"
+        ],
+        "wires": [
+            [
+                "fn_tg"
+            ]
+        ]
+    },
+    {
+        "id": "fn_tg",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 330,
+        "y": 1260,
+        "name": "Telegram sendMessage",
+        "func": "const token = env.get('TELEGRAM_BOT_TOKEN');\nconst chat = env.get('TELEGRAM_CHAT_ID');\nif (!token || !chat) {\n    node.status({ fill: 'grey', shape: 'ring', text: 'chưa cấu hình' });\n    return null;\n}\nnode.status({ fill: 'green', shape: 'dot', text: new Date().toLocaleTimeString('vi-VN') });\nmsg.method = 'POST';\nmsg.url = `https://api.telegram.org/bot${token}/sendMessage`;\nmsg.headers = { 'content-type': 'application/json' };\nmsg.payload = { chat_id: chat, text: msg.payload };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "http_tg"
+            ]
+        ]
+    },
+    {
+        "id": "http_tg",
+        "type": "http request",
+        "z": "tab_smartbin",
+        "x": 560,
+        "y": 1260,
+        "name": "",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "wires": [
+            [
+                "fn_tg_result"
+            ]
+        ]
+    },
+    {
+        "id": "fn_tg_result",
+        "type": "function",
+        "z": "tab_smartbin",
+        "x": 760,
+        "y": 1260,
+        "name": "kết quả",
+        "func": "if (msg.statusCode !== 200) node.warn(`Telegram ${msg.statusCode}: ${JSON.stringify(msg.payload)}`);\nreturn null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            []
+        ]
+    }
+]

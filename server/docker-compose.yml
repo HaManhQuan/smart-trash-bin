@@ -1,0 +1,39 @@
+name: smartbin
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/mosquitto/config/entrypoint.sh"]
+    environment:
+      NODERED_USER: ${NODERED_MQTT_USER}
+      NODERED_PASSWORD: ${NODERED_MQTT_PASSWORD}
+      DEVICE_USERS: ${DEVICE_USERS}
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - mosquitto-data:/mosquitto/data
+
+  nodered:
+    build: ./nodered
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      MQTT_USER: ${NODERED_MQTT_USER}
+      MQTT_PASSWORD: ${NODERED_MQTT_PASSWORD}
+      DEVICE_ID: ${DEVICE_ID:-bin01}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      NODE_RED_ADMIN_PASSWORD_HASH: ${NODE_RED_ADMIN_PASSWORD_HASH:-}
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./nodered/data:/data
+
+volumes:
+  mosquitto-data:
